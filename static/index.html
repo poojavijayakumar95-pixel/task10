@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            margin-top: 40px;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+        }
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+        }
+        table {
+            margin: auto;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid black;
+            padding: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Employee Management System</h2>
+
+<input type="text" id="name" placeholder="Employee Name">
+<input type="email" id="email" placeholder="Employee Email">
+<input type="text" id="location" placeholder="Location">
+
+<br>
+
+<button onclick="addEmployee()">Add Employee</button>
+<button onclick="getEmployees()">Show Employees</button>
+
+<h3>Employee List</h3>
+<table id="employeeTable">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Location</th>
+    </tr>
+</table>
+
+<script>
+
+function addEmployee() {
+
+    const employee = {
+        employeeName: document.getElementById("name").value,
+        employeeEmail: document.getElementById("email").value,
+        location: document.getElementById("location").value
+    };
+
+    fetch("http://localhost:8080/employees", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(employee)
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert("Employee Added Successfully!");
+        getEmployees();
+    })
+    .catch(error => console.error("Error:", error));
+}
+
+function getEmployees() {
+
+    fetch("http://localhost:8080/employees/displayAll")
+    .then(response => response.json())
+    .then(data => {
+
+        let table = document.getElementById("employeeTable");
+
+        // Clear old rows
+        table.innerHTML = `
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Location</th>
+            </tr>
+        `;
+
+        data.forEach(emp => {
+            table.innerHTML += `
+                <tr>
+                    <td>${emp.id}</td>
+                    <td>${emp.employeeName}</td>
+                    <td>${emp.employeeEmail}</td>
+                    <td>${emp.location}</td>
+                </tr>
+            `;
+        });
+
+    })
+    .catch(error => console.error("Error:", error));
+}
+
+</script>
+
+</body>
+</html>
